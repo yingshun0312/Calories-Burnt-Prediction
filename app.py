@@ -1,5 +1,6 @@
 import joblib   
 import pandas as pd
+import math
 
 model = joblib.load("calorie_model.joblib") 
 
@@ -41,6 +42,32 @@ def predict_calories():
     print(f"(분당 평균 소모량: {predicted_calories / duration:.1f} kcal/분)")
     return predicted_calories
 
+def calculate_weight_loss_period(last_calories=None):
+    """기능 2: 목표 체중까지 도달하기 위한 감량 기간 계산"""
+    print("\n--- 목표 체중까지 도달하기 위한 감량 기간 계산 ---")
+    if last_calories is not None:
+        use_last = input(f"방금 예측한 1회 소모 칼로리({last_calories:.1f} kcal)를 사용할까요? (y/n): ").strip().lower()
+        if use_last == "y":
+            cal_per_session = last_calories
+        else:
+            cal_per_session = predict_calories()
+    else:
+        print("먼저 1회 운동 시 소모 칼로리를 예측합니다.")
+        cal_per_session = predict_calories()
+
+    target_kg = float(input("목표 감량 체중을 입력하세요 (kg, 예: 3): "))
+    sessions_per_week = float(input("주당 운동 횟수를 입력하세요 (회, 예: 3): "))
+
+    total_kcal_needed = target_kg * 7700
+    total_sessions = math.ceil(total_kcal_needed / cal_per_session)
+    weeks_needed = total_sessions / sessions_per_week
+    days_needed = math.ceil(weeks_needed * 7)
+
+    print("\n[다이어트 플래너 결과]")
+    print(f"- 목표 감량 체중: {target_kg} kg (총 필요 소모량: {total_kcal_needed:,.0f} kcal)")
+    print(f"- 필요 총 운동 횟수: 약 {total_sessions}회")
+    print(f"- 예상 소요 기간: 약 {weeks_needed:.1f}주 (약 {days_needed}일)")
+
 def main():
     print("=================================================")
     print(" 소모 칼로리 예측 및 다이어트 플래너 ")
@@ -48,17 +75,20 @@ def main():
 
     while True:
         print("\n메뉴를 선택하세요:")
-        print("1. 칼로리 예측")
-        print("2. 종료")
+        print("1. 소모 칼로리 예측")
+        print("2. 목표 체중까지 도달하기 위한 감량 기간 계산")
+        print("0. 종료")
 
         choice = input("선택 >> ").strip()
         if choice == "1":
-            predict_calories()
+            last_calories = predict_calories()
         elif choice == "2":
+            calculate_weight_loss_period(last_calories)
+        elif choice == "0":
             print("프로그램을 종료합니다.")
             break
         else:
-            print("올바른 번호를 입력해주세요.")  
+            print("올바른 번호를 입력해주세요.")
 
 if __name__ == "__main__":
     main()
